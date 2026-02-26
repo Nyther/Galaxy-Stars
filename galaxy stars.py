@@ -246,10 +246,10 @@ def draw_planet_projection():
 	vector.x = max(abs(planet_pos.x - w/2), 1)
 	vector.y = min(max(abs(planet_pos.y - h/2), 1)%h, radius*2)
 	vector.z = (1)
-	#vector.normalize_ip()
+	# vector.normalize_ip()
 	
 	# X
-	#X_w = min(abs(planet_pos.x - w/2), radius*2)
+	# X_w = min(abs(planet_pos.x - w/2), radius*2)
 	X_w = vector.x
 	X_h = radius*2
 	
@@ -258,11 +258,11 @@ def draw_planet_projection():
 	X_rect.normalize()
 	X_rect.center = proj_pos
 	
-	#pg.draw.ellipse(surface, "red", X_rect, 3)
+	# pg.draw.ellipse(surface, "red", X_rect, 3)
 	
 	# Y
 	Y_w = radius*2
-	#Y_h = min(abs(planet_pos.y - h/2), radius*2)
+	# Y_h = min(abs(planet_pos.y - h/2), radius*2)
 	Y_h = vector.y
 
 	Y_size = pg.Vector2(Y_w, Y_h)
@@ -281,7 +281,7 @@ def draw_planet_projection():
 	Z_rect.normalize()
 	Z_rect.center = proj_pos
 	
-	#pg.draw.ellipse(surface, "blue", Z_rect, 3)
+	# pg.draw.ellipse(surface, "blue", Z_rect, 3)
 
 # Speedometer
 def draw_speedometer():
@@ -370,7 +370,7 @@ def draw_touch_circle():
 		# only visible starts in range
 		visible_stars = [star for star in stars if star["pos"].distance_to(touch_pos) <= 200] # range
 		visible_stars = [star for star in visible_stars if star["radius"] > 1]
-		visible_stars = [star for star in visible_stars if star["pos"].distance_to(planet_pos) > planet_size + 15]
+		visible_stars = [star for star in visible_stars if not star["pos"].distance_to(planet_pos) < planet_size + 15] # Need to make stars in front of planet show
 		
 		vis_star_count = len(visible_stars)
 		global max_star_count
@@ -383,11 +383,7 @@ def draw_touch_circle():
 			vertice2 = (abs(vstar_pos.x - touch_pos.x), abs(vstar_pos.y - touch_pos.y))
 			arc_rect = pg.Rect(vertice1, vertice2)
 			
-			
-			if arc_rect.h == 0:
-				ratio = arc_rect.w
-			else:
-				ratio = arc_rect.w / arc_rect.h
+			# ratio = arc_rect.w / max(arc_rect.h, 1) # unused
 			
 			# Arc quadrants
 			#TL
@@ -445,15 +441,15 @@ while True:
 		
 		# Exit
 		if ev.type == pg.QUIT:
-			sys.exit()
 			pg.quit()
-			
+			sys.exit()
+
 			# ESC to exit
 		elif ev.type == pg.KEYDOWN:
 			if ev.key == pg.K_ESCAPE:
-				sys.exit()
 				pg.quit()
-				
+				sys.exit()
+
 		# Touching
 		elif ev.type == pg.MOUSEBUTTONDOWN:
 			touched = True
@@ -500,7 +496,7 @@ while True:
 			
 		# Rainbow line color
 		elif ev.type == COLOR_SHIFT_EVENT:
-			line_color.hsva = ((pg.time.get_ticks() * 0.3) % 360,100,100)
+			line_color.hsva = ((pg.time.get_ticks() * 0.3) % 360,100,100,50)
 	# Tick Tock
 	clock.tick(framerate)
 	
@@ -519,8 +515,8 @@ while True:
 		pg.display.update()
 	except:
 		# closes the game when it cant update due to screen being locked or something else
-		sys.exit()
 		pg.quit()
-		
+		sys.exit()
+
 	rd.seed() #resets the seed
 	
